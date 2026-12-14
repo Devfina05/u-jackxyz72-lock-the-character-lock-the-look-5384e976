@@ -14,8 +14,11 @@ FIX drift↑ref/LoRA↓motion; outfit:repeat anchors/NEG; lips:shorten,frontal C
 
 def main() -> int:
     if "--verify" in sys.argv[1:]:
-        ok = 1 <= len(ENTRY) <= 1000 and bool(ENTRY.strip())
-        print(f"{'PASS' if ok else 'FAIL'}: {len(ENTRY)} chars (gate 1-1000)")
+        sections = ("1 REF:", "2 SHOT=", "3 CONTINUITY:", "4 VOICE:", "5 QC:", "FIX ")
+        missing = [s for s in sections if s not in ENTRY]
+        ok = 1 <= len(ENTRY) <= 1000 and bool(ENTRY.strip()) and not missing
+        print(f"{'PASS' if ok else 'FAIL'}: {len(ENTRY)} chars (gate 1-1000)"
+              + (f", missing {missing}" if missing else ", all sections present"))
         return 0 if ok else 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
